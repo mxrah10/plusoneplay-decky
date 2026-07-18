@@ -1,8 +1,13 @@
 {
-  "name": "decky-plugin-template",
+  "name": "plusoneplay-decky",
   "version": "0.0.1",
-  "description": "A template to quickly create decky plugins from scratch, based on TypeScript and webpack",
+  "description": "A Decky companion client for the PlusOnePlay game recommendation service",
   "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": "22.x",
+    "pnpm": "9.x"
+  },
   "scripts": {
     "build": "rollup -c",
     "watch": "rollup -c -w",
@@ -10,21 +15,23 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SteamDeckHomebrew/decky-plugin-template.git"
+    "url": "git+https://github.com/mxrah10/plusoneplay-decky.git"
   },
   "keywords": [
     "decky",
     "plugin",
-    "plugin-template",
+    "plusoneplay",
+    "tonight",
+    "game-recommendation",
     "steam-deck",
     "deck"
   ],
-  "author": "You <you@you.tld>",
+  "author": "mxrah10",
   "license": "BSD-3-Clause",
   "bugs": {
-    "url": "https://github.com/SteamDeckHomebrew/decky-plugin-template/issues"
+    "url": "https://github.com/mxrah10/plusoneplay-decky/issues"
   },
-  "homepage": "https://github.com/SteamDeckHomebrew/decky-plugin-template#readme",
+  "homepage": "https://github.com/mxrah10/plusoneplay-decky#readme",
   "devDependencies": {
     "@decky/rollup": "^1.0.2",
     "@decky/ui": "^4.11.0",
