@@ -2,7 +2,6 @@ import {
   ButtonItem,
   PanelSection,
   PanelSectionRow,
-  Navigation,
   staticClasses
 } from "@decky/ui";
 import {
@@ -37,7 +36,7 @@ function Content() {
   };
 
   return (
-    <PanelSection title="Panel Section">
+    <PanelSection title="PlusOnePlay Tonight">
       <PanelSectionRow>
         <ButtonItem
           layout="below"
@@ -98,9 +97,9 @@ export default definePlugin(() => {
 
   return {
     // The name shown in various decky menus
-    name: "Test Plugin",
+    name: "PlusOnePlay Tonight",
     // The element displayed at the top of your plugin's menu
-    titleView: <div className={staticClasses.Title}>Decky Example Plugin</div>,
+    titleView: <div className={staticClasses.Title}>PlusOnePlay Tonight</div>,
     // The content of your plugin's menu
     content: <Content />,
     // The icon displayed in the plugin list
