@@ -5,110 +5,105 @@ import {
   staticClasses
 } from "@decky/ui";
 import {
-  addEventListener,
-  removeEventListener,
-  callable,
   definePlugin,
   toaster,
-  // routerHook
 } from "@decky/api"
-import { useState } from "react";
-import { FaShip } from "react-icons/fa";
-
-// import logo from "../assets/logo.png";
-
-// This function calls the python function "add", which takes in two numbers and returns their sum (as a number)
-// Note the type annotations:
-//  the first one: [first: number, second: number] is for the arguments
-//  the second one: number is for the return value
-const add = callable<[first: number, second: number], number>("add");
-
-// This function calls the python function "start_timer", which takes in no arguments and returns nothing.
-// It starts a (python) timer which eventually emits the event 'timer_event'
-const startTimer = callable<[], void>("start_timer");
+import { FaGamepad } from "react-icons/fa";
 
 function Content() {
-  const [result, setResult] = useState<number | undefined>();
-
-  const onClick = async () => {
-    const result = await add(Math.random(), Math.random());
-    setResult(result);
+  const handleContinue = () => {
+    toaster.toast({
+      title: "Connection not enabled yet",
+      body: "This checkpoint does not send any data."
+    });
   };
-
   return (
-    <PanelSection title="PlusOnePlay Tonight">
+    <PanelSection title="Play Tonight">
       <PanelSectionRow>
-        <ButtonItem
-          layout="below"
-          onClick={onClick}
-        >
-          {result ?? "Add two numbers via Python"}
-        </ButtonItem>
-      </PanelSectionRow>
-      <PanelSectionRow>
-        <ButtonItem
-          layout="below"
-          onClick={() => startTimer()}
-        >
-          {"Start Python timer"}
-        </ButtonItem>
-      </PanelSectionRow>
-
-      {/* <PanelSectionRow>
-        <div style={{ display: "flex", justifyContent: "center" }}>
-          <img src={logo} />
-        </div>
-      </PanelSectionRow> */}
-
-      {/*<PanelSectionRow>
-        <ButtonItem
-          layout="below"
-          onClick={() => {
-            Navigation.Navigate("/decky-plugin-test");
-            Navigation.CloseSideMenus();
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: "8px",
+            padding: "4px 0 8px",
           }}
         >
-          Router
-        </ButtonItem>
-      </PanelSectionRow>*/}
-    </PanelSection>
+          <span 
+            style={{
+              color: "#ff7a1a",
+              fontSize: "11px",
+              fontWeight: 700,
+              letterSpacing: "1.4px"
+            }}
+          >
+            PLUSONEPLAY
+          </span>
+
+          <div
+            style={{
+              fontSize: "20px",
+              fontWeight: 700,
+              lineHeight: 1.2,
+            }}
+            >
+              What should you play tonight?
+            </div>
+            <div
+              style={{
+                fontSize: "14px",
+                lineHeight: 1.45,
+                opacity: 0.82,
+              }}
+            >
+              Play Tonight uses your Steam library, taste, mood, and available
+              time to choose one owned game.
+            </div>
+          </div>
+        </PanelSectionRow>
+
+        <PanelSectionRow>
+          <div
+            style={{
+              padding: "12px",
+              border: "1px solid rgba(255, 122, 26, 0.35)",
+              borderRadius: "8px",
+              background: "rgba(255, 122, 26, 0.08)",
+              fontSize: "12px",
+              lineHeight: 1.45,
+            }}
+          >
+            Continuing will open Steam confirmation. With your permission,
+            PlusOnePlay receives your Steam account ID, owned game IDs, and
+            playtime. It never receives your Steam password or cookies.
+          </div>
+        </PanelSectionRow>
+
+        <PanelSectionRow>
+          <ButtonItem
+            layout="below"
+            onClick={handleContinue}
+          >
+            Continue with Steam
+          </ButtonItem>
+        </PanelSectionRow>
+      </PanelSection>
   );
-};
+}
 
 export default definePlugin(() => {
-  console.log("Template plugin initializing, this is called once on frontend startup")
-
-  // serverApi.routerHook.addRoute("/decky-plugin-test", DeckyPluginRouterTest, {
-  //   exact: true,
-  // });
-
-  // Add an event listener to the "timer_event" event from the backend
-  const listener = addEventListener<[
-    test1: string,
-    test2: boolean,
-    test3: number
-  ]>("timer_event", (test1, test2, test3) => {
-    console.log("Template got timer_event with:", test1, test2, test3)
-    toaster.toast({
-      title: "template got timer_event",
-      body: `${test1}, ${test2}, ${test3}`
-    });
-  });
-
   return {
-    // The name shown in various decky menus
-    name: "PlusOnePlay Tonight",
-    // The element displayed at the top of your plugin's menu
-    titleView: <div className={staticClasses.Title}>PlusOnePlay Tonight</div>,
-    // The content of your plugin's menu
+    name: "Play Tonight",
+
+    titleView: (
+      <div className={staticClasses.Title}>
+        Play Tonight
+      </div>
+    ),
+
     content: <Content />,
-    // The icon displayed in the plugin list
-    icon: <FaShip />,
-    // The function triggered when your plugin unloads
-    onDismount() {
-      console.log("Unloading")
-      removeEventListener("timer_event", listener);
-      // serverApi.routerHook.removeRoute("/decky-plugin-test");
-    },
+
+    icon: <FaGamepad />,
+
+    onDismount() {},
   };
 });

@@ -1,8 +1,8 @@
-# PlusOnePlay Tonight
+# Play Tonight
 
 ![PlusOnePlay amber and charcoal mark](assets/plusone-mark-amber-charcoal.png)
 
-PlusOnePlay Tonight is a Decky companion for answering one question: **what
+Play Tonight is a PlusOnePlay Decky companion for answering one question: **what
 should I play tonight?**
 
 The planned plugin will use your PlusOnePlay taste profile, the Steam library
@@ -52,7 +52,7 @@ background daemon, root runtime access, or custom native binaries.
 
 ## Why this is different
 
-PlusOnePlay Tonight is not intended to be a random game button or a large set
+Play Tonight is not intended to be a random game button or a large set
 of local filters. Its focus is:
 
 - one answer instead of a recommendation workbench;
