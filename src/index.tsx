@@ -9,8 +9,11 @@ import {
   toaster,
 } from "@decky/api"
 import { FaGamepad } from "react-icons/fa";
+import { readCurrentSteamUser } from "./steamRuntime";
 
 function Content() {
+  const steamUser = readCurrentSteamUser();
+
   const handleContinue = () => {
     toaster.toast({
       title: "Connection not enabled yet",
@@ -59,6 +62,88 @@ function Content() {
               time to choose one owned game.
             </div>
           </div>
+        </PanelSectionRow>
+
+        <PanelSectionRow>
+          {steamUser.status === "ready" ? (
+            <div
+              style={{
+                width: "100%",
+                padding: "12px",
+                borderRadius: "8px",
+                background: "rgba(255, 255, 255, 0.06)",
+                fontSize: "13px",
+                lineHeight: 1.45,
+              }}
+            >
+              <div
+                style={{
+                  marginBottom: "6px",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  letterSpacing: "1px",
+                  opacity: 0.7,
+                }}
+              >
+                DETECTED STEAM ACCOUNT
+              </div>
+
+              <div
+                style={{
+                  fontSize: "15px",
+                  fontWeight: 700,
+                }}
+              >
+                {steamUser.displayName}
+              </div>
+
+              <div
+                style={{
+                  marginTop: "2px",
+                  fontFamily: "monospace",
+                  fontSize: "12px",
+                  opacity: 0.7,
+                }}
+              >
+                {steamUser.steamId}
+              </div>
+
+              <div
+                style={{
+                  marginTop: "8px",
+                  fontSize: "11px",
+                  opacity: 0.65,
+                }}
+              >
+                Local diagnostic only. Nothing has been uploaded.
+              </div>
+            </div>
+          ) : (
+            <div
+              style={{
+                width: "100%",
+                padding: "12px",
+                border: "1px solid rgba(255, 122, 26, 0.4)",
+                borderRadius: "8px",
+                background: "rgba(255, 122, 26, 0.08)",
+                fontSize: "13px",
+                lineHeight: 1.45,
+              }}
+            >
+              <div
+                style={{
+                  marginBottom: "4px",
+                  fontWeight: 700,
+                }}
+              >
+                Steam account unavailable
+              </div>
+
+              <div style={{ opacity: 0.8 }}>
+                {steamUser.reason}
+              </div>
+            </div>
+          )}
         </PanelSectionRow>
 
         <PanelSectionRow>
