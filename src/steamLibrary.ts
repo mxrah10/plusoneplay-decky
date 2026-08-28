@@ -22,6 +22,7 @@ export type SteamLibrarySnapshot =
     };
 
 const MAX_LIBRARY_APPS = 10_000;
+const MAX_RUNTIME_APP_ID = 4_294_967_295;
 const MAX_STEAM_APP_ID = 2_147_483_647;
 
 type UnknownRecord = Record<string, unknown>;
@@ -51,12 +52,25 @@ function readNonNegativeInteger(value: unknown): number | undefined {
   return value;
 }
 
-function readSteamAppId(value: unknown): number | undefined {
+function readRuntimeAppId(value: unknown): number | undefined {
   const appId = readNonNegativeInteger(value);
 
   if (
     appId === undefined ||
     appId === 0 ||
+    appId > MAX_RUNTIME_APP_ID
+  ) {
+    return undefined;
+  }
+
+  return appId;
+}
+
+function readSteamAppId(value: unknown): number | undefined {
+  const appId = readRuntimeAppId(value);
+
+  if (
+    appId === undefined ||
     appId > MAX_STEAM_APP_ID
   ) {
     return undefined;
@@ -150,7 +164,7 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
       };
     }
 
-    const appId = readSteamAppId(rawApp.appid);
+    const appId = readRuntimeAppId(rawApp.appid);
 
     if (!appId) {
       return {
@@ -187,7 +201,7 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
       };
     }
 
-    if (readSteamAppId(overview.appid) !== appId) {
+    if (readRuntimeAppId(overview.appid) !== appId) {
       return {
         status: "unsupported",
         reason: "Steam returned mismatched application details.",
@@ -226,6 +240,15 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
       continue;
     }
 
+    const steamAppId = readSteamAppId(overview.appid);
+
+    if (!steamAppId) {
+    return {
+        status: "unsupported",
+        reason: `Steam returned invalid recent playtime for AppID ${appId}.`,
+    };
+    }
+
     const playtimeMinutes = readNonNegativeInteger(
       overview.minutes_playtime_forever
     );
@@ -257,7 +280,7 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
       localClientData.installed === true;
 
     games.push({
-      steamAppId: appId,
+      steamAppId,
       playtimeMinutes,
       recentPlaytimeMinutes,
       installed,
