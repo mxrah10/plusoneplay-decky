@@ -243,10 +243,10 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
     const steamAppId = readSteamAppId(overview.appid);
 
     if (!steamAppId) {
-    return {
+      return {
         status: "unsupported",
-        reason: `Steam returned invalid recent playtime for AppID ${appId}.`,
-    };
+        reason: "Steam returned an invalid owned-game AppID.",
+      };
     }
 
     const playtimeMinutes = readNonNegativeInteger(
@@ -256,7 +256,7 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
     if (playtimeMinutes === undefined) {
       return {
         status: "unsupported",
-        reason: `Steam returned invalid playtime for AppID ${appId}.`,
+        reason: `Steam returned invalid playtime for AppID ${steamAppId}.`,
       };
     }
 
@@ -269,7 +269,7 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
       if (recentPlaytimeMinutes === undefined) {
         return {
           status: "unsupported",
-          reason: `Steam returned invalid recent playtime for AppID ${appId}.`,
+          reason: `Steam returned invalid recent playtime for AppID ${steamAppId}.`,
         };
       }
     }

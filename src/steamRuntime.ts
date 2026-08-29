@@ -1,4 +1,4 @@
-// Steam library validation 
+// Adapter for Steam's undocumented current-user runtime data
 export type CurrentSteamUser =
   | {
       status: "ready";
@@ -20,8 +20,7 @@ function isRecord(value: unknown): value is UnknownRecord {
     );
 }
 
-function readNonEmptyString(value: unknown): string |
-undefined {
+function readNonEmptyString(value: unknown): string | undefined {
     if (typeof value !== "string"){
         return undefined;
     }

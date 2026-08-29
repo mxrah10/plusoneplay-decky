@@ -10,9 +10,11 @@ import {
 } from "@decky/api"
 import { FaGamepad } from "react-icons/fa";
 import { readCurrentSteamUser } from "./steamRuntime";
+import { readSteamLibrary } from "./steamLibrary";
 
 function Content() {
   const steamUser = readCurrentSteamUser();
+  const steamLibrary = readSteamLibrary();
 
   const handleContinue = () => {
     toaster.toast({
@@ -141,6 +143,126 @@ function Content() {
 
               <div style={{ opacity: 0.8 }}>
                 {steamUser.reason}
+              </div>
+            </div>
+          )}
+        </PanelSectionRow>
+
+        <PanelSectionRow>
+          {steamLibrary.status === "ready" ? (
+            <div
+              style={{
+                width: "100%",
+                padding: "12px",
+                borderRadius: "8px",
+                background: "rgba(255, 255, 255, 0.06)",
+                fontSize: "13px",
+                lineHeight: 1.45,
+              }}
+            >
+              <div
+                style={{
+                  marginBottom: "8px",
+                  fontSize: "11px",
+                  fontWeight: 700,
+                  letterSpacing: "1px",
+                  opacity: 0.7,
+                }}
+              >
+                LOCAL STEAM LIBRARY
+              </div>
+
+              <div
+                style={{
+                  display: "flex",
+                  gap: "20px",
+                }}
+              >
+                <div>
+                  <div
+                    style={{
+                      fontSize: "20px",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {steamLibrary.eligibleCount}
+                  </div>
+                  <div style={{ fontSize: "11px", opacity: 0.7 }}>
+                    Eligible
+                  </div>
+                </div>
+
+                <div>
+                  <div
+                    style={{
+                      fontSize: "20px",
+                      fontWeight: 700,
+                    }}
+                  >
+                    {steamLibrary.installedCount}
+                  </div>
+                  <div style={{ fontSize: "11px", opacity: 0.7 }}>
+                    Installed
+                  </div>
+                </div>
+              </div>
+
+              <div
+                style={{
+                  marginTop: "10px",
+                  fontSize: "11px",
+                  opacity: 0.65,
+                }}
+              >
+                Scanned {steamLibrary.scannedCount} · Excluded{" "}
+                {steamLibrary.excludedCount}
+              </div>
+
+              <div
+                style={{
+                  marginTop: "6px",
+                  fontFamily: "monospace",
+                  fontSize: "11px",
+                  opacity: 0.65,
+                  overflowWrap: "anywhere",
+                }}
+              >
+                Sample AppIDs: {steamLibrary.sampleAppIds.join(", ")}
+              </div>
+
+              <div
+                style={{
+                  marginTop: "8px",
+                  fontSize: "11px",
+                  opacity: 0.65,
+                }}
+              >
+                Local diagnostic only. Nothing has been uploaded.
+              </div>
+            </div>
+          ) : (
+            <div
+              style={{
+                width: "100%",
+                padding: "12px",
+                border: "1px solid rgba(255, 122, 26, 0.4)",
+                borderRadius: "8px",
+                background: "rgba(255, 122, 26, 0.08)",
+                fontSize: "13px",
+                lineHeight: 1.45,
+              }}
+            >
+              <div
+                style={{
+                  marginBottom: "4px",
+                  fontWeight: 700,
+                }}
+              >
+                Steam library unavailable
+              </div>
+
+              <div style={{ opacity: 0.8 }}>
+                {steamLibrary.reason}
               </div>
             </div>
           )}
