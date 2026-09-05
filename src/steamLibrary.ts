@@ -5,12 +5,21 @@ export type SteamLibraryGame = {
   installed: boolean;
 };
 
+export type SteamLibraryExclusions = {
+  hidden: number;
+  borrowed: number;
+  nonGame: number;
+  unsubscribed: number;
+  invisible: number;
+};
+
 export type SteamLibrarySnapshot =
   | {
       status: "ready";
       scanComplete: true;
       scannedCount: number;
       excludedCount: number;
+      exclusions: SteamLibraryExclusions;
       eligibleCount: number;
       installedCount: number;
       sampleAppIds: number[];
@@ -155,6 +164,13 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
   const games: SteamLibraryGame[] = [];
   const seenAppIds = new Set<number>();
   let excludedCount = 0;
+  const exclusions: SteamLibraryExclusions = {
+    hidden: 0,
+    borrowed: 0,
+    nonGame: 0,
+    unsubscribed: 0,
+    invisible: 0,
+  };
 
   for (const rawApp of allApps) {
     if (!isRecord(rawApp)) {
@@ -226,16 +242,27 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
       };
     }
 
-    const isOrdinaryOwnedGame =
-      overview.visible_in_game_list === true &&
-      overview.subscribed_to === true &&
-      overview.app_type === 1;
-
     const isBorrowed =
       overview.owner_account_id !== undefined &&
       overview.owner_account_id !== 0;
 
-    if (hidden || !isOrdinaryOwnedGame || isBorrowed) {
+    // Count one primary reason so the breakdown equals excludedCount.
+    let exclusionReason: keyof SteamLibraryExclusions | undefined;
+
+    if (hidden) {
+      exclusionReason = "hidden";
+    } else if (isBorrowed) {
+      exclusionReason = "borrowed";
+    } else if (overview.app_type !== 1) {
+      exclusionReason = "nonGame";
+    } else if (overview.subscribed_to !== true) {
+      exclusionReason = "unsubscribed";
+    } else if (overview.visible_in_game_list !== true) {
+      exclusionReason = "invisible";
+    }
+
+    if (exclusionReason) {
+      exclusions[exclusionReason] += 1;
       excludedCount += 1;
       continue;
     }
@@ -307,6 +334,7 @@ export function readSteamLibrary(): SteamLibrarySnapshot {
     scanComplete: true,
     scannedCount: allApps.length,
     excludedCount,
+    exclusions,
     eligibleCount: games.length,
     installedCount,
     sampleAppIds: games.slice(0, 5).map((game) => game.steamAppId),

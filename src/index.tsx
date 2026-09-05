@@ -202,7 +202,7 @@ function Content() {
                     {steamLibrary.installedCount}
                   </div>
                   <div style={{ fontSize: "11px", opacity: 0.7 }}>
-                    Installed
+                    Installed & Eligible
                   </div>
                 </div>
               </div>
@@ -214,8 +214,22 @@ function Content() {
                   opacity: 0.65,
                 }}
               >
-                Scanned {steamLibrary.scannedCount} · Excluded{" "}
+                Checked {steamLibrary.scannedCount} Steam entries · Excluded{" "}
                 {steamLibrary.excludedCount}
+              </div>
+
+              <div
+                style={{
+                  marginTop: "4px",
+                  fontSize: "11px",
+                  opacity: 0.65,
+                }}
+              >
+                Hidden {steamLibrary.exclusions.hidden} · Borrowed{" "}
+                {steamLibrary.exclusions.borrowed} · Non-game{" "}
+                {steamLibrary.exclusions.nonGame} · Unsubscribed{" "}
+                {steamLibrary.exclusions.unsubscribed} · Invisible{" "}
+                {steamLibrary.exclusions.invisible}
               </div>
 
               <div
