@@ -6,20 +6,32 @@ import {
 } from "@decky/ui";
 import {
   definePlugin,
-  toaster,
 } from "@decky/api"
+import { useState } from "react";
 import { FaGamepad } from "react-icons/fa";
 import { readCurrentSteamUser } from "./steamRuntime";
 import { readSteamLibrary } from "./steamLibrary";
+import {
+  INITIAL_PLAY_TONIGHT_STATE,
+  type PlayTonightState,
+} from "./playTonightState";
 
 function Content() {
+  const [viewState, setViewState] = useState<PlayTonightState>(
+    INITIAL_PLAY_TONIGHT_STATE
+  );
   const steamUser = readCurrentSteamUser();
   const steamLibrary = readSteamLibrary();
 
   const handleContinue = () => {
-    toaster.toast({
-      title: "Connection not enabled yet",
-      body: "This checkpoint does not send any data."
+    if (viewState.status !== "disconnected") return;
+    if (steamUser.status !== "ready" || steamLibrary.status !== "ready") return;
+
+    // Local UI preview; real pairing will supply the code and expiry later.
+    setViewState({
+      status: "pairing",
+      userCode: "TEST-2345",
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
   };
   return (
@@ -293,18 +305,66 @@ function Content() {
               lineHeight: 1.45,
             }}
           >
-            Continuing will open Steam confirmation. With your permission,
-            PlusOnePlay receives your Steam account ID, owned game IDs, and
-            playtime. It never receives your Steam password or cookies.
+            Interface preview only. Nothing is uploaded. In the connected
+            version, Steam confirmation will create or reconnect your
+            PlusOnePlay account. With your permission, PlusOnePlay will receive
+            your Steam account ID, owned game IDs, and playtime. It never
+            receives your Steam password or cookies.
           </div>
         </PanelSectionRow>
+
+        {viewState.status === "pairing" && (
+          <PanelSectionRow>
+            <div
+              style={{
+                width: "100%",
+                padding: "12px",
+                borderRadius: "8px",
+                background: "rgba(255, 122, 26, 0.08)",
+                fontSize: "13px",
+                lineHeight: 1.45,
+              }}
+            >
+              <div style={{ color: "#ff7a1a", fontWeight: 700 }}>
+                PAIRING PREVIEW
+              </div>
+              <div>Example Steam confirmation code:</div>
+              <div
+                style={{
+                  marginTop: "6px",
+                  fontFamily: "monospace",
+                  fontSize: "18px",
+                  letterSpacing: "2px",
+                }}
+              >
+                {viewState.userCode}
+              </div>
+              <div style={{ marginTop: "8px", fontSize: "11px", opacity: 0.7 }}>
+                No browser was opened and nothing was uploaded.
+              </div>
+            </div>
+          </PanelSectionRow>
+        )}
 
         <PanelSectionRow>
           <ButtonItem
             layout="below"
-            onClick={handleContinue}
+            disabled={
+              viewState.status !== "pairing" &&
+              (viewState.status !== "disconnected" ||
+                steamUser.status !== "ready" || steamLibrary.status !== "ready")
+            }
+            onClick={() => {
+              if (viewState.status === "pairing") {
+                setViewState(INITIAL_PLAY_TONIGHT_STATE);
+                return;
+              }
+              handleContinue();
+            }}
           >
-            Continue with Steam
+            {viewState.status === "pairing"
+              ? "Cancel pairing preview"
+              : "Continue with Steam"}
           </ButtonItem>
         </PanelSectionRow>
       </PanelSection>
